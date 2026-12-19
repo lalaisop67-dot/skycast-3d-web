@@ -5,6 +5,8 @@ A full-stack weather app with a real-time **Three.js 3D scene** that reacts to t
 **Express REST API** that proxies, normalizes and caches [Open-Meteo](https://open-meteo.com/) data.
 No API keys required.
 
+**Live site:** https://lalaisop67-dot.github.io/skycast-3d-web/
+
 ## Quick start
 
 ```bash
