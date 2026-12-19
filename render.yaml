@@ -1,0 +1,12 @@
+# One-click deploy of the full-stack version (Express API + 3D frontend) on Render.
+services:
+  - type: web
+    name: skycast-3d
+    runtime: node
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production

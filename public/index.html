@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SkyCast 3D — Interactive Weather</title>
+  <meta name="description" content="Interactive 3D weather forecast with live conditions, hourly and 7-day outlook.">
+  <meta name="theme-color" content="#0b1530">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/styles.css">
+  <script type="importmap">{"imports":{"three":"/vendor/three/build/three.module.js","three/addons/":"/vendor/three/examples/jsm/"}}</script>
+  <script type="module" src="/js/main.js"></script>
+</head>
+<body>
+  <canvas id="scene" aria-label="3D weather scene. Drag to rotate, scroll to zoom, click a pillar to select a day."></canvas>
+  <div id="tooltip" class="tooltip" role="status" hidden></div>
+  <div id="loader" class="loader"><div class="spinner"></div><p>Gathering the clouds…</p></div>
+
+  <header class="topbar glass">
+    <a class="brand" href="/" aria-label="SkyCast home">
+      <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><circle cx="12" cy="12" r="6" fill="#ffcf5a"/><path d="M10 24a6 6 0 0 1 1-11.9A7 7 0 0 1 24.6 15 4.5 4.5 0 0 1 24 24z" fill="#e9f2ff"/></svg>
+      <span>SkyCast<b>3D</b></span>
+    </a>
+
+    <div class="search" role="search">
+      <label for="search-input" class="sr-only">Search city</label>
+      <input id="search-input" type="search" placeholder="Search a city…" autocomplete="off"
+             role="combobox" aria-expanded="false" aria-controls="search-results" aria-autocomplete="list">
+      <ul id="search-results" class="search-results glass" role="listbox" hidden></ul>
+    </div>
+
+    <div class="actions">
+      <button id="locate-btn" class="icon-btn" title="Use my location" aria-label="Use my location">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm9 3h-2.07A7 7 0 0 0 13 5.07V3h-2v2.07A7 7 0 0 0 5.07 11H3v2h2.07A7 7 0 0 0 11 18.93V21h2v-2.07A7 7 0 0 0 18.93 13H21z"/></svg>
+      </button>
+      <div class="segmented" role="group" aria-label="Units">
+        <button data-units="metric" aria-pressed="true">°C</button>
+        <button data-units="imperial" aria-pressed="false">°F</button>
+      </div>
+    </div>
+  </header>
+
+  <nav id="favorites" class="favorites" aria-label="Favorite locations"></nav>
+
+  <main class="layout">
+    <section class="panel glass current" aria-labelledby="place-name">
+      <div class="place">
+        <div>
+          <h1 id="place-name">—</h1>
+          <p id="place-sub" class="muted">—</p>
+        </div>
+        <button id="fav-btn" class="icon-btn star" aria-pressed="false" title="Save to favorites" aria-label="Save to favorites">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 17.3 18.2 21l-1.6-7L22 9.2l-7.2-.6L12 2 9.2 8.6 2 9.2 7.4 14l-1.6 7z"/></svg>
+        </button>
+      </div>
+      <div class="hero">
+        <span id="cur-icon" class="hero-icon" aria-hidden="true"></span>
+        <span id="cur-temp" class="hero-temp">--°</span>
+      </div>
+      <p id="cur-cond" class="cond">—</p>
+      <p id="cur-range" class="muted"></p>
+      <dl class="stats">
+        <div><dt>Feels like</dt><dd id="st-feels">—</dd></div>
+        <div><dt>Humidity</dt><dd id="st-hum">—</dd></div>
+        <div><dt>Wind</dt><dd id="st-wind">—</dd></div>
+        <div><dt>Pressure</dt><dd id="st-pres">—</dd></div>
+        <div><dt>Cloud cover</dt><dd id="st-cloud">—</dd></div>
+        <div><dt>UV index</dt><dd id="st-uv">—</dd></div>
+      </dl>
+      <p class="meta"><span id="source-badge" class="badge"></span> <span id="updated" class="muted"></span></p>
+    </section>
+
+    <section class="panel glass daily" aria-labelledby="daily-title">
+      <h2 id="daily-title">7-day forecast</h2>
+      <ol id="daily-list" class="daily-list"></ol>
+      <div id="day-detail" class="day-detail"></div>
+    </section>
+
+    <section class="panel glass hourly" aria-labelledby="hourly-title">
+      <div class="hourly-head">
+        <h2 id="hourly-title">Next 24 hours</h2>
+        <div class="scene-controls">
+          <label for="preview-select" class="muted">Scene</label>
+          <select id="preview-select">
+            <option value="live">Live weather</option>
+            <option value="clear">Clear</option>
+            <option value="partly">Partly cloudy</option>
+            <option value="cloudy">Overcast</option>
+            <option value="fog">Fog</option>
+            <option value="drizzle">Drizzle</option>
+            <option value="rain">Rain</option>
+            <option value="snow">Snow</option>
+            <option value="storm">Thunderstorm</option>
+          </select>
+          <button id="daynight-btn" class="chip" aria-pressed="false" title="Toggle day / night">☀︎ / ☾</button>
+          <button id="rotate-btn" class="chip" aria-pressed="true" title="Toggle auto-rotate">⟳</button>
+        </div>
+      </div>
+      <div id="hourly-chart" class="hourly-chart" role="img" aria-label="Hourly temperature chart"></div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="alert" hidden></div>
+  <p class="credit muted">Data: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open‑Meteo</a> · Drag to orbit · Click pillars</p>
+</body>
+</html>
